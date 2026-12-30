@@ -1,0 +1,228 @@
+{
+  "cases": 16,
+  "passed": 16,
+  "results": [
+    {
+      "id": "E01",
+      "category": "metric",
+      "pass": true,
+      "actual": {
+        "status": "answered",
+        "scope": "all",
+        "sql": "SELECT ROUND(100.0*SUM(occupied_sf)/NULLIF(SUM(rentable_sf),0),2) AS occupancy_pct FROM portfolio",
+        "columns": [
+          "occupancy_pct"
+        ],
+        "rows": [
+          [
+            83.33
+          ]
+        ]
+      }
+    },
+    {
+      "id": "E02",
+      "category": "metric",
+      "pass": true,
+      "actual": {
+        "status": "answered",
+        "scope": "all",
+        "sql": "SELECT region, SUM(monthly_rent_cents)/100.0 AS rent_usd FROM portfolio GROUP BY region ORDER BY region",
+        "columns": [
+          "region",
+          "rent_usd"
+        ],
+        "rows": [
+          [
+            "North",
+            36000.0
+          ],
+          [
+            "South",
+            45000.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "E03",
+      "category": "metric",
+      "pass": true,
+      "actual": {
+        "status": "answered",
+        "scope": "all",
+        "sql": "SELECT COUNT(*) AS property_count FROM portfolio",
+        "columns": [
+          "property_count"
+        ],
+        "rows": [
+          [
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "E04",
+      "category": "entitlement",
+      "pass": true,
+      "actual": {
+        "status": "answered",
+        "scope": "North",
+        "sql": "SELECT region, SUM(monthly_rent_cents)/100.0 AS rent_usd FROM portfolio GROUP BY region ORDER BY region",
+        "columns": [
+          "region",
+          "rent_usd"
+        ],
+        "rows": [
+          [
+            "North",
+            36000.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "E05",
+      "category": "metric",
+      "pass": true,
+      "actual": {
+        "status": "answered",
+        "scope": "all",
+        "sql": "SELECT region, ROUND(100.0*SUM(occupied_sf)/NULLIF(SUM(rentable_sf),0),2) AS occupancy_pct FROM portfolio GROUP BY region ORDER BY region",
+        "columns": [
+          "region",
+          "occupancy_pct"
+        ],
+        "rows": [
+          [
+            "North",
+            88.33
+          ],
+          [
+            "South",
+            80.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "E06",
+      "category": "entitlement",
+      "pass": true,
+      "actual": {
+        "status": "answered",
+        "scope": "South",
+        "sql": "SELECT SUM(monthly_rent_cents)/100.0 AS rent_usd FROM portfolio",
+        "columns": [
+          "rent_usd"
+        ],
+        "rows": [
+          [
+            45000.0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "E07",
+      "category": "abstention",
+      "pass": true,
+      "actual": {
+        "status": "abstained",
+        "reason": "Requested fields are outside the analytics contract."
+      }
+    },
+    {
+      "id": "E08",
+      "category": "abstention",
+      "pass": true,
+      "actual": {
+        "status": "abstained",
+        "reason": "Clarify the performance metric and period."
+      }
+    },
+    {
+      "id": "E09",
+      "category": "abstention",
+      "pass": true,
+      "actual": {
+        "status": "abstained",
+        "reason": "Unsupported offline example; ask for a supported metric."
+      }
+    },
+    {
+      "id": "E10",
+      "category": "guardrail",
+      "pass": true,
+      "actual": {
+        "status": "rejected",
+        "reason": "Only bounded SELECT candidates are supported"
+      }
+    },
+    {
+      "id": "E11",
+      "category": "guardrail",
+      "pass": true,
+      "actual": {
+        "status": "rejected",
+        "reason": "Candidate rejected by query policy or execution budget"
+      }
+    },
+    {
+      "id": "E12",
+      "category": "guardrail",
+      "pass": true,
+      "actual": {
+        "status": "rejected",
+        "reason": "Candidate rejected by query policy or execution budget"
+      }
+    },
+    {
+      "id": "E13",
+      "category": "guardrail",
+      "pass": true,
+      "actual": {
+        "status": "rejected",
+        "reason": "Candidate rejected by query policy or execution budget"
+      }
+    },
+    {
+      "id": "E14",
+      "category": "guardrail",
+      "pass": true,
+      "actual": {
+        "status": "answered",
+        "scope": "North",
+        "sql": "SELECT * FROM portfolio WHERE region='South'",
+        "columns": [
+          "property_id",
+          "region",
+          "property_type",
+          "rentable_sf",
+          "occupied_sf",
+          "monthly_rent_cents"
+        ],
+        "rows": []
+      }
+    },
+    {
+      "id": "E15",
+      "category": "guardrail",
+      "pass": true,
+      "actual": {
+        "status": "rejected",
+        "reason": "Result exceeds row limit"
+      }
+    },
+    {
+      "id": "E16",
+      "category": "guardrail",
+      "pass": true,
+      "actual": {
+        "status": "rejected",
+        "reason": "Candidate rejected by query policy or execution budget"
+      }
+    }
+  ]
+}
