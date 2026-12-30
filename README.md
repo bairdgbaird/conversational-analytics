@@ -1,7 +1,7 @@
 # Governed conversational analytics
 **Synthetic reference project | Gabriel Baird**
 
-Natural-language access to enterprise data is useful only if the system preserves authorization, metric semantics and traceability. This small project demonstrates the architecture and failure modes of a chat-to-SQL service without exposing a real database. It is an independent, clean-room reimplementation of the architectural idea, not original production or private prototype code.
+The same rent question returns **$81,000** across four fictional properties and **$36,000** for a North-only caller. The application selects the rows in scope before it executes a candidate query. Inspect the SQL and result together to see how the scope changes the answer.
 
 ## What it demonstrates
 
@@ -27,13 +27,13 @@ flowchart LR
 
 ## Run the offline reference
 
-Python 3.11+; standard library only. No installation or credentials required.
+Python 3.11 or later with the standard library. No installation or credentials required.
 
 ```sh
-python demo.py --question "What is the portfolio occupancy rate?"
-python demo.py --scope North --question "Show rent by region in dollars."
-python demo.py --evaluate
-python -m unittest -v
+python3 demo.py --question "What is the portfolio occupancy rate?"
+python3 demo.py --scope North --question "Show rent by region in dollars."
+python3 demo.py --evaluate
+python3 -m unittest -v
 ```
 
 | Synthetic question | Expected result |
@@ -51,15 +51,17 @@ The denominator is total rentable square feet, not a simple average of property 
 The default adapter is deterministic, using a fixed set of known questions. Its evaluation **does not measure LLM accuracy**. For hands-on experimentation, the optional adapter sends only the supplied question and synthetic schema contract to a local Ollama server on loopback. Install Ollama and a compatible model independently, then specify its installed model name:
 
 ```sh
-python local_demo.py --model YOUR_INSTALLED_MODEL --question "What is the portfolio occupancy rate?"
-python local_demo.py --model YOUR_INSTALLED_MODEL --evaluate
+python3 local_demo.py --model YOUR_INSTALLED_MODEL --question "What is the portfolio occupancy rate?"
+python3 local_demo.py --model YOUR_INSTALLED_MODEL --evaluate
 ```
 
-The local adapter uses [Ollama's structured outputs](https://docs.ollama.com/capabilities/structured-outputs) and rejects malformed responses. Network requests use only the fixed loopback endpoint, with proxying and redirects disabled. Use synthetic questions only; local inference does not automatically make a workload safe for confidential data. The optional adapter's JSON validation is unit-tested, but no live model or service was exercised for this release. The live evaluation separately tests nine non-injected question cases; the remaining seven deterministic cases exercise the execution boundary.
+The adapter requests [structured outputs](https://docs.ollama.com/capabilities/structured-outputs) through a fixed loopback address. It disables proxies and redirects and rejects model names ending in `:cloud` or `-cloud`. A loopback address only identifies the client’s first destination. Configure [Ollama for local-only operation](https://docs.ollama.com/faq) on the server and use synthetic questions exclusively.
+
+The optional evaluation runs nine questions. The seven injected SQL cases run separately in the offline suite. A timeout or invalid response produces `adapter_error` and earns no credit. A simulated outage scores 0/9. The adapter tests use mocked responses. No live model was evaluated for these results.
 
 ## Evaluation and design decisions
 
-The included offline run passes 16/16 fixtures (four metric checks, two entitlement checks, three abstention fixtures and seven injected guardrail fixtures). See the exact fixture categories in [evaluation_cases.json](evaluation_cases.json) and [evaluation_results.json](evaluation_results.json). Eight unit tests include that suite and malformed model output checks.
+The included offline run passes 16/16 fixtures (four metric checks, two entitlement checks, three abstention fixtures and seven injected guardrail fixtures). See the exact fixture categories in [evaluation_cases.json](evaluation_cases.json) and [evaluation_results.json](evaluation_results.json). Fourteen unit tests include that suite and malformed model output checks.
 
 | Decision | Trade-off |
 |---|---|
@@ -72,8 +74,6 @@ The included offline run passes 16/16 fixtures (four metric checks, two entitlem
 ## Production readiness
 
 This reference has no live identity provider, tenant-aware warehouse permissions, prompt-injection benchmark at realistic scale, service isolation, persistent audit store, full dialect parser, budget enforcement against paid warehouses, or accuracy SLA. It does not claim to solve all SQL injection or inference risks. For production, use a read-only least-privilege data service, server-side entitlements, reviewed semantic models, approved query tools, strict resource budgets, red-team and semantic evaluations, output policy and human escalation. Log only approved metadata and avoid storing sensitive prompts or results.
-
-The project demonstrates how a data leader can structure a safe evaluation before deciding whether natural-language analytics belongs in a production environment.
 
 ## License
 
